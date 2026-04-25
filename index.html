@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutsalStore - Sepatu Futsal</title>
+    <style>
+        /* Mengatur ulang margin & font dasar */
+        :root {
+            --primary-color: #d11e27; /* Warna merah ala toko olahraga */
+            --text-color: #333;
+            --bg-color: #f9f9f9;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); }
+
+        /* Top Bar Promosi */
+        .top-bar { background-color: #000; color: #fff; text-align: center; padding: 8px; font-size: 12px; font-weight: bold; letter-spacing: 1px; }
+
+        /* Bagian Header Utama */
+        header { background-color: var(--white); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
+        .header-main { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; }
+        .logo { font-size: 26px; font-weight: 800; color: #000; text-transform: uppercase; font-style: italic; }
+        .logo span { color: var(--primary-color); }
+        
+        .search-bar { flex: 1; margin: 0 40px; display: flex; }
+        .search-bar input { width: 100%; padding: 10px 15px; border: 1px solid var(--border-color); border-radius: 4px 0 0 4px; outline: none; }
+        .search-bar button { padding: 10px 20px; background-color: #000; color: #fff; border: none; border-radius: 0 4px 4px 0; cursor: pointer; font-weight: bold; }
+        .search-bar button:hover { background-color: var(--primary-color); }
+
+        .user-actions { display: flex; align-items: center; gap: 20px; font-size: 14px; font-weight: 600; }
+        .user-actions a { text-decoration: none; color: var(--text-color); }
+        .user-actions a:hover { color: var(--primary-color); }
+        .cart { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .cart-count { background: var(--primary-color); color: #fff; border-radius: 50%; padding: 2px 7px; font-size: 12px; }
+
+        /* Navigasi Menu */
+        nav { background-color: var(--white); padding: 12px 5%; border-bottom: 1px solid var(--border-color); display: flex; gap: 25px; }
+        nav a { text-decoration: none; color: #000; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; transition: 0.2s; }
+        nav a:hover, nav a.active { color: var(--primary-color); }
+
+        /* Breadcrumbs (Jejak Navigasi) */
+        .breadcrumbs { padding: 15px 5%; font-size: 12px; color: #777; }
+        .breadcrumbs a { color: var(--text-color); text-decoration: none; }
+        .breadcrumbs a:hover { color: var(--primary-color); }
+        
+        /* Layout Utama Container */
+        .container { display: flex; padding: 0 5% 40px; gap: 30px; }
+        
+        /* Sidebar Filter Kiri */
+        .sidebar { width: 250px; background: transparent; }
+        .sidebar-box { background: var(--white); padding: 20px; border: 1px solid var(--border-color); margin-bottom: 20px; }
+        .sidebar-box h3 { font-size: 15px; text-transform: uppercase; margin-bottom: 15px; border-bottom: 2px solid #000; padding-bottom: 8px; }
+        
+        .filter-group { margin-bottom: 20px; }
+        .filter-group h4 { font-size: 13px; margin-bottom: 10px; color: #555; text-transform: uppercase; }
+        .filter-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; cursor: pointer; }
+        
+        .size-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        .size-box { border: 1px solid var(--border-color); padding: 6px 10px; font-size: 12px; cursor: pointer; transition: 0.2s; background: var(--white); }
+        .size-box:hover, .size-box.active { border-color: #000; background: #000; color: #fff; }
+
+        /* Area Daftar Produk */
+        .product-area { flex: 1; }
+        .product-header h1 { font-size: 22px; margin-bottom: 5px; }
+        .product-header p { font-size: 13px; color: #666; margin-bottom: 20px; }
+        
+        .toolbar { display: flex; justify-content: space-between; align-items: center; background: var(--white); padding: 10px 15px; margin-bottom: 20px; border: 1px solid var(--border-color); font-size: 13px; }
+        .toolbar select { padding: 6px; border: 1px solid var(--border-color); outline: none; }
+        
+        /* Grid Produk */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; }
+        
+        .product-card { background: var(--white); border: 1px solid var(--border-color); padding: 15px; position: relative; transition: all 0.3s ease; display: flex; flex-direction: column; }
+        .product-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.08); border-color: #ccc; transform: translateY(-3px); }
+        
+        .badge-discount { position: absolute; top: 10px; left: 10px; background: var(--primary-color); color: #fff; padding: 4px 8px; font-size: 11px; font-weight: bold; z-index: 2; }
+        .wishlist { position: absolute; top: 10px; right: 10px; font-size: 20px; color: #ccc; cursor: pointer; z-index: 2; transition: 0.2s; }
+        .wishlist:hover { color: var(--primary-color); }
+        
+        .product-img { width: 100%; height: 220px; object-fit: contain; margin-bottom: 15px; background: #fff; }
+        
+        .product-sizes { font-size: 11px; color: #777; margin-bottom: 8px; display: flex; gap: 5px; flex-wrap: wrap; }
+        .product-brand { font-size: 12px; color: #888; text-transform: uppercase; font-weight: bold; margin-bottom: 4px; }
+        .product-title { font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--text-color); line-height: 1.4; text-transform: uppercase; }
+        
+        .price-container { margin-top: auto; margin-bottom: 15px; }
+        .product-price { font-size: 16px; font-weight: bold; color: var(--primary-color); }
+        .price-strike { font-size: 12px; text-decoration: line-through; color: #999; margin-left: 6px; font-weight: normal; }
+        
+        .action-buttons { display: flex; gap: 8px; }
+        .btn-buy { flex: 1; background: #000; color: #fff; border: none; padding: 10px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+        .btn-buy:hover { background: var(--primary-color); }
+        .btn-view { border: 1px solid #000; background: #fff; color: #000; padding: 10px; cursor: pointer; font-size: 12px; font-weight: bold; }
+        .btn-view:hover { background: #f0f0f0; }
+
+        /* Fitur Footer (Keunggulan) */
+        .features { display: flex; justify-content: space-around; background: var(--white); padding: 40px 5%; border-top: 1px solid var(--border-color); text-align: center; }
+        .feature-item h4 { font-size: 15px; margin-bottom: 8px; text-transform: uppercase; }
+        .feature-item p { font-size: 13px; color: #666; }
+
+        /* Footer Utama */
+        footer { background: #1a1a1a; color: #d1d1d1; padding: 50px 5% 20px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; margin-bottom: 40px; }
+        .footer-col h4 { color: #fff; margin-bottom: 20px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; font-size: 13px; }
+        .footer-col ul li a { color: #aaa; text-decoration: none; transition: 0.2s; }
+        .footer-col ul li a:hover { color: #fff; padding-left: 5px; }
+        .footer-bottom { text-align: center; padding-top: 20px; border-top: 1px solid #333; font-size: 12px; color: #777; }
+
+        /* Responsivitas Mobile */
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .header-main { flex-wrap: wrap; }
+            .search-bar { order: 3; margin: 15px 0 0 0; width: 100%; }
+            .features, .footer-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+            nav { overflow-x: auto; white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    DAPATKAN DISKON ONGKIR HINGGA RP 50.000
+</div>
+
+<header>
+    <div class="header-main">
+        <div class="logo">Futsal<span>Store</span></div>
+        
+        <div class="search-bar">
+            <input type="text" placeholder="Cari sepatu futsal, apparel...">
+            <button>CARI</button>
+        </div>
+
+        <div class="user-actions">
+            <a href="#">MASUK</a>
+            <a href="#">DAFTAR</a>
+            <div class="cart" onclick="alert('Buka Keranjang')">
+                🛒 Keranjang <span class="cart-count" id="cart-count">0</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<nav>
+    <a href="#">Home</a>
+    <a href="#">New Arrivals</a>
+    <a href="#">Football</a>
+    <a href="#" class="active">Futsal</a>
+    <a href="#">Running</a>
+    <a href="#">Apparel</a>
+    <a href="#">Brands</a>
+    <a href="#" style="color: var(--primary-color);">Sale</a>
+</nav>
+
+<div class="breadcrumbs">
+    <a href="#">Home</a> > <a href="#">Sports</a> > <a href="#">Footwear</a> > <strong>Futsal</strong>
+</div>
+
+<div class="container">
+    
+    <aside class="sidebar">
+        <div class="sidebar-box">
+            <h3>Filters</h3>
+            
+            <div class="filter-group">
+                <h4>Brand</h4>
+                <label class="filter-item"><input type="checkbox"> Specs (83)</label>
+                <label class="filter-item"><input type="checkbox"> Adidas (7)</label>
+                <label class="filter-item"><input type="checkbox"> Mizuno (5)</label>
+                <label class="filter-item"><input type="checkbox"> Nike (3)</label>
+                <label class="filter-item"><input type="checkbox"> Ortuseight (12)</label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Ukuran</h4>
+                <div class="size-grid">
+                    <div class="size-box">38</div>
+                    <div class="size-box">39</div>
+                    <div class="size-box">40</div>
+                    <div class="size-box">41</div>
+                    <div class="size-box">42</div>
+                    <div class="size-box">43</div>
+                    <div class="size-box">44</div>
+                    <div class="size-box">45</div>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <h4>Harga</h4>
+                <label class="filter-item"><input type="radio" name="price"> Di bawah Rp 500.000</label>
+                <label class="filter-item"><input type="radio" name="price"> Rp 500.000 - Rp 1.000.000</label>
+                <label class="filter-item"><input type="radio" name="price"> Di atas Rp 1.000.000</label>
+            </div>
+        </div>
+    </aside>
+
+    <main class="product-area">
+        <div class="product-header">
+            <h1>Futsal</h1>
+            <p>99 Produk Tersedia</p>
+        </div>
+
+        <div class="toolbar">
+            <div class="view-options">
+                Tampilkan: 
+                <select>
+                    <option>20</option>
+                    <option>40</option>
+                    <option>60</option>
+                </select>
+            </div>
+            <div class="sort-options">
+                Urutkan:
+                <select>
+                    <option>Terbaru</option>
+                    <option>Termurah</option>
+                    <option>Termahal</option>
+                    <option>Abjad A - Z</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="product-grid">
+            
+            <div class="product-card">
+                <div class="badge-discount">10% OFF</div>
+                <div class="wishlist">♡</div>
+                <img src="gambar 4 specs.jpeg" alt="Specs Galactica" class="product-img">
+                
+                <div class="product-sizes">39 40 41 42 43 44 45</div>
+                <div class="product-brand">Specs</div>
+                <a href="#" class="product-title">Specs Galactica Morph NV IN - Simply Purple</a>
+                
+                <div class="price-container">
+                    <span class="product-price">Rp 649.800</span>
+                    <span class="price-strike">Rp 719.000</span>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn-buy" onclick="addToCart()">BELI</button>
+                    <button class="btn-view">LIHAT</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="wishlist">♡</div>
+                <img src="gambar 3 nike.jpeg" alt="Nike Tiempo" class="product-img">
+                
+                <div class="product-sizes">40 41 42 44</div>
+                <div class="product-brand">Nike</div>
+                <a href="#" class="product-title">Nike React Gato Indoor Court - White/Blue</a>
+                
+                <div class="price-container">
+                    <span class="product-price">Rp 1.950.000</span>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn-buy" onclick="addToCart()">BELI</button>
+                    <button class="btn-view">LIHAT</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="badge-discount">SALE</div>
+                <div class="wishlist">♡</div>
+                <img src="gamba 2 adidas.jpeg" alt="Adidas Predator" class="product-img">
+                
+                <div class="product-sizes">38 39 40 41 42</div>
+                <div class="product-brand">Adidas</div>
+                <a href="#" class="product-title">Adidas Predator Accuracy.3 IN - Core Black</a>
+                
+                <div class="price-container">
+                    <span class="product-price">Rp 900.000</span>
+                    <span class="price-strike">Rp 1.100.000</span>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn-buy" onclick="addToCart()">BELI</button>
+                    <button class="btn-view">LIHAT</button>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="wishlist">♡</div>
+                <img src="gambar 1 ortus.jpeg" alt="Ortuseight" class="product-img">
+                
+                <div class="product-sizes">39 40 41 42 43</div>
+                <div class="product-brand">Ortuseight</div>
+                <a href="#" class="product-title">Ortuseight Jogosala Avalanche - White/Gold</a>
+                
+                <div class="price-container">
+                    <span class="product-price">Rp 450.000</span>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn-buy" onclick="addToCart()">BELI</button>
+                    <button class="btn-view">LIHAT</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<section class="features">
+    <div class="feature-item">
+        <h4>Exclusive Products</h4>
+        <p>Produk baru yang tidak dijual di toko lain</p>
+    </div>
+    <div class="feature-item">
+        <h4>100% Original</h4>
+        <p>Jaminan keaslian produk 100%</p>
+    </div>
+    <div class="feature-item">
+        <h4>Best Price</h4>
+        <p>Koleksi produk dengan harga bersaing</p>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h4>Hubungi Kami</h4>
+            <ul>
+                <li>Senin - Jumat (08.00 - 17.00 WIB)</li>
+                <li>WhatsApp: 085817506275li>
+                <li>Email: info@futsalstore.com</li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Perusahaan</h4>
+            <ul>
+                <li><a href="#">Tentang Kami</a></li>
+                <li><a href="#">Lokasi Toko</a></li>
+                <li><a href="#">Kebijakan Privasi</a></li>
+                <li><a href="#">Syarat & Ketentuan</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Layanan Pelanggan</h4>
+            <ul>
+                <li><a href="#">Lacak Pesanan Saya</a></li>
+                <li><a href="#">Cara Berbelanja</a></li>
+                <li><a href="#">Cara Pengembalian</a></li>
+                <li><a href="#">FAQ</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Metode Pembayaran</h4>
+            <ul>
+                <li>Transfer Bank (BCA, Mandiri, BNI)</li>
+                <li>GoPay / OVO / Dana</li>
+                <li>Kartu Kredit</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="footer-bottom">
+        <p>© 2026 FutsalStore. All Rights Reserved.</p>
+    </div>
+</footer>
+
+<script>
+    // Fungsi Keranjang Sederhana
+    let cart = 0;
+    function addToCart() {
+        cart++;
+        document.getElementById("cart-count").innerText = cart;
+        
+        // Sedikit animasi klik
+        const cartElement = document.querySelector('.cart-count');
+        cartElement.style.transform = "scale(1.3)";
+        setTimeout(() => {
+            cartElement.style.transform = "scale(1)";
+        }, 200);
+    }
+
+    // Fungsi klik box ukuran di sidebar (Toggle active class)
+    const sizeBoxes = document.querySelectorAll('.size-box');
+    sizeBoxes.forEach(box => {
+        box.addEventListener('click', () => {
+            box.classList.toggle('active');
+        });
+    });
+
+    // Fungsi Wishlist (Ubah warna hati)
+    const wishlists = document.querySelectorAll('.wishlist');
+    wishlists.forEach(heart => {
+        heart.addEventListener('click', (e) => {
+            if(e.target.style.color === 'red') {
+                e.target.style.color = '#ccc';
+            } else {
+                e.target.style.color = 'red';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
